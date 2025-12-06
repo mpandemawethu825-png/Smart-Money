@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4285f4">
+    <title>Smart Money</title>
+    <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Smart Money&quot;,&quot;short_name&quot;:&quot;Money&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#ffffff&quot;,&quot;theme_color&quot;:&quot;#4285f4&quot;}">
+    <style>
+        :root {
+            --google-blue: #4285f4;
+            --google-red: #ea4335;
+            --google-yellow: #fbbc04;
+            --google-green: #34a853;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #202124;
+            --text-light: #5f6368;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Google Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100dvh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px 16px 100px;
+        }
+        header {
+            text-align: center;
+            padding: 20px 0 30px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+        .input-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        label {
+            font-size: 15px;
+            color: var(--google-blue);
+            font-weight: 500;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .money-input {
+            position: relative;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+        .money-input span {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--google-blue);
+            pointer-events: none;
+        }
+        #income {
+            width: 100%;
+            padding: 20px 20px 20px 64px;
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text);
+            background: #f1f3f4;
+            border: none;
+            border-radius: 18px;
+            text-align: right;
+        }
+        #income:focus {
+            outline: none;
+            background: #e8f0fe;
+            box-shadow: 0 0 0 4px rgba(66,133,244,0.15);
+        }
+
+        .categories {
+            display: grid;
+            gap: 14px;
+        }
+        .cat {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .cat:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+        .cat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .cat-title {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        .cat-percent {
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 30px;
+        }
+        .cat-amount {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 8px 0;
+            transition: all 0.4s ease;
+        }
+        .cat-desc {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* Colors */
+        .c1 .cat-percent { background: var(--google-blue); }
+        .c2 .cat-percent { background: var(--google-red); }
+        .c3 .cat-percent { background: var(--google-green); }
+        .c4 .cat-percent { background: #9c27b0; }
+        .c5 .cat-percent { background: var(--google-yellow); color:#000; }
+        .c6 .cat-percent { background: #ff5722; }
+        .c7 .cat-percent { background: #00bcd4; }
+
+        .c1 .cat-amount { color: var(--google-blue); }
+        .c2 .cat-amount { color: var(--google-red); }
+        .c3 .cat-amount { color: var(--google-green); }
+        .c4 .cat-amount { color: #9c27b0; }
+        .c5 .cat-amount { color: var(--google-yellow); }
+        .c6 .cat-amount { color: #ff5722; }
+        .c7 .cat-amount { color: #00bcd4; }
+
+        footer {
+            text-align: center;
+            padding: 30px 0 20px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Money</h1>
+            <div class="subtitle">Your income. Your rules. Perfectly allocated.</div>
+        </header>
+
+        <div class="input-card">
+            <label>Your Monthly Take-Home Income</label>
+            <div class="money-input">
+                <span>R</span>
+                <input type="number" id="income" value="60000" min="0" step="100" inputmode="decimal">
+            </div>
+        </div>
+
+        <div class="categories">
+            <div class="cat c1">
+                <div class="cat-header">
+                    <div class="cat-title">Essentials</div>
+                    <div class="cat-percent">50%</div>
+                </div>
+                <div class="cat-amount">R<span id="essentials">30,000.00</span></div>
+                <div class="cat-desc">Rent, groceries, transport, utilities</div>
+            </div>
+
+            <div class="cat c2">
+                <div class="cat-header">
+                    <div class="cat-title">Financial Goals</div>
+                    <div class="cat-percent">20%</div>
+                </div>
+                <div class="cat-amount">R<span id="goals">12,000.00</span></div>
+                <div class="cat-desc">Debt, savings, investments, retirement</div>
+            </div>
+
+            <div class="cat c3">
+                <div class="cat-header">
+                    <div class="cat-title">Education & Growth</div>
+                    <div class="cat-percent">10%</div>
+                </div>
+                <div class="cat-amount">R<span id="education">6,000.00</span></div>
+                <div class="cat-desc">Courses, books, coaching, skills</div>
+            </div>
+
+            <div class="cat c4">
+                <div class="cat-header">
+                    <div class="cat-title">Insurance & Security</div>
+                    <div class="cat-percent">10%</div>
+                </div>
+                <div class="cat-amount">R<span id="insurance">6,000.00</span></div>
+                <div class="cat-desc">Medical aid, life, car & home insurance</div>
+            </div>
+
+            <div class="cat c5">
+                <div class="cat-header">
+                    <div class="cat-title">Enjoyment</div>
+                    <div class="cat-percent">7.5%</div>
+                </div>
+                <div class="cat-amount">R<span id="enjoyment">4,500.00</span></div>
+                <div class="cat-desc">Dining, travel, hobbies, fun</div>
+            </div>
+
+            <div class="cat c6">
+                <div class="cat-header">
+                    <div class="cat-title">Giving</div>
+                    <div class="cat-percent">7.5%</div>
+                </div>
+                <div class="cat-amount">R<span id="giving">4,500.00</span></div>
+                <div class="cat-desc">Charity, tithes, helping others</div>
+            </div>
+
+            <div class="cat c7">
+                <div class="cat-header">
+                    <div class="cat-title">Business & Wealth</div>
+                    <div class="cat-percent">7.5%</div>
+                </div>
+                <div class="cat-amount">R<span id="business">4,500.00</span></div>
+                <div class="cat-desc">Side hustle, stocks, property, new ventures</div>
+            </div>
+        </div>
+
+        </div>
+
+        <footer>
+            Every rand has a purpose • Live today, build tomorrow
+        </footer>
+    </div>
+
+    <script>
+        const incomeInput = document.getElementById('income');
+        const format = n => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+        function update() {
+            const income = parseFloat(incomeInput.value) || 0;
+
+            const essentials = income * 0.50;
+            const goals      = income * 0.20;
+            const education  = income * 0.10;
+            const insurance  = income * 0.10;
+            const flex       = income * 0.075;
+
+            document.getElementById('essentials').textContent = format(essentials);
+            document.getElementById('goals').textContent      = format(goals);
+            document.getElementById('education').textContent  = format(education);
+            document.getElementById('insurance').textContent  = format(insurance);
+            document.getElementById('enjoyment').textContent  = format(flex);
+            document.getElementById('giving').textContent     = format(flex);
+            document.getElementById('business').textContent   = format(flex);
+        }
+
+        incomeInput.addEventListener('input', update);
+        update();
+    </script>
+</body>
+</html>
