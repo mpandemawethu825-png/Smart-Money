@@ -2,338 +2,279 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#b48e43">
-    <title>Kingdom Finance Planner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ffffff">
+    <title>Kingdom Finance</title>
     <style>
         :root {
-            --primary: #b48e43;
-            --primary-dark: #8f6e2d;
-            --accent: #2c3e50;
-            --bg: #f4f6f8;
-            --card: #ffffff;
-            --text: #2d3436;
-            --text-light: #636e72;
-            --success: #27ae60;
-            --danger: #c0392b;
+            --primary: #B78628; /* Gold */
+            --primary-light: #FDF8EF;
+            --text-dark: #222222;
+            --text-gray: #666666;
+            --bg: #F5F7FA;
+            --white: #ffffff;
+            --radius: 16px;
+            --shadow: 0 4px 12px rgba(0,0,0,0.04);
+            --border: #E1E4E8;
         }
-        * { margin:0; padding:0; box-sizing:border-box; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100dvh;
-            padding: 20px 16px;
-            line-height: 1.5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            padding: 24px 20px 80px 20px;
         }
-        .container { max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
-        
-        header { text-align: center; padding: 20px 0 30px; }
-        h1 { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
-        .subtitle { color: var(--text-light); font-size: 14px; font-style: italic; }
 
-        .controls-card {
-            background: var(--card);
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        /* HEADER */
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-dark); margin-bottom: 4px; }
+        .subtitle { font-size: 14px; color: var(--text-gray); }
+
+        /* INPUT AREA */
+        .income-card {
+            background: var(--white);
+            padding: 30px 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
             margin-bottom: 24px;
-            border: 1px solid rgba(0,0,0,0.05);
         }
 
-        .input-group { margin-bottom: 20px; }
-        .input-group:last-child { margin-bottom: 0; }
-        
         label {
-            font-size: 13px;
-            color: var(--text-light);
+            font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 1px;
             font-weight: 700;
+            color: #999;
+            margin-bottom: 10px;
             display: block;
-            margin-bottom: 8px;
         }
 
-        /* Income Input Style */
-        .money-wrapper { position: relative; }
-        .money-wrapper span {
-            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-            font-size: 20px; font-weight: 700; color: var(--accent);
+        .input-wrapper {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            margin-bottom: 20px;
         }
+
+        .currency-symbol { font-size: 24px; font-weight: 600; color: var(--text-dark); margin-right: 4px; }
+        
         input[type="number"] {
-            width: 100%; padding: 14px 14px 14px 40px;
-            font-size: 24px; font-weight: 700; color: var(--text);
-            background: #f8f9fa; border: 2px solid #e9ecef;
-            border-radius: 12px; transition: all 0.2s;
+            border: none;
+            background: transparent;
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--text-dark);
+            width: 100%;
+            text-align: center;
+            outline: none;
+            padding: 0;
         }
-        input:focus { outline: none; border-color: var(--primary); background: #fff; }
 
-        /* Select Dropdown Style */
+        /* SELECTOR */
+        .strategy-container {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            text-align: left;
+        }
         select {
-            width: 100%; padding: 14px;
-            font-size: 16px; color: var(--text);
-            background: #fff; border: 2px solid #e9ecef;
-            border-radius: 12px; appearance: none;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%232c3e50%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.7-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+            background: #FAFAFA;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-dark);
+            font-weight: 600;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
             background-repeat: no-repeat;
-            background-position: right 16px center;
-            background-size: 12px;
+            background-position: right 14px center;
+            background-size: 16px;
         }
 
-        /* Toggle Switch */
-        .tithe-toggle {
-            display: flex; align-items: center; justify-content: space-between;
-            background: #fdf8ef; padding: 12px 16px; border-radius: 12px;
-            border: 1px solid #efe6d5; margin-bottom: 20px;
+        /* CARDS */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid transparent;
         }
-        .toggle-label { font-size: 15px; font-weight: 600; color: var(--primary-dark); }
-        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ccc; transition: .4s; border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
-            background-color: white; transition: .4s; border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--primary); }
-        input:checked + .slider:before { transform: translateX(24px); }
 
-        /* Results Area */
-        #results-area { animation: fadeIn 0.5s ease; }
-        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-
-        .cat {
-            background: var(--card); border-radius: 16px; padding: 20px;
-            margin-bottom: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.03);
-            border-left: 5px solid var(--accent); display: flex;
-            justify-content: space-between; align-items: center;
+        /* TITHE SPECIAL STYLE */
+        .tithe-card {
+            background: var(--primary);
+            color: white;
+            border: none;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(183, 134, 40, 0.3);
         }
+        .tithe-card .cat-label { color: rgba(255,255,255,0.9); }
+        .tithe-card .cat-amount { color: white; }
+        .tithe-card .cat-pct { background: rgba(255,255,255,0.2); color: white; }
+
+        /* OFFERING NOTE */
+        .offering-note {
+            background: var(--primary-light);
+            color: #8A6D3B;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+            border: 1px solid rgba(183, 134, 40, 0.2);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* TEXT STYLES */
+        .cat-info { display: flex; flex-direction: column; }
+        .cat-label { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text-dark); }
+        .cat-amount { font-size: 20px; font-weight: 800; color: var(--text-dark); }
         
-        .cat.tithe-row { border-left-color: var(--primary); background: #fffbf2; }
-        
-        .cat-info { flex: 1; padding-right: 15px; }
-        .cat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-        .cat-title { font-size: 16px; font-weight: 700; color: var(--text); }
-        .cat-percent { 
-            font-size: 12px; font-weight: 700; background: #eee; 
-            color: #666; padding: 2px 8px; border-radius: 6px; 
-        }
-        .cat-desc { font-size: 13px; color: var(--text-light); line-height: 1.2; }
-        .cat-amount { font-size: 22px; font-weight: 700; color: var(--accent); }
-
-        .method-note {
-            text-align: center; font-size: 13px; background: #eef2f5;
-            padding: 10px; border-radius: 8px; margin-top: 20px; color: var(--text-light);
+        .cat-pct {
+            font-size: 12px;
+            font-weight: 700;
+            background: #F0F0F0;
+            color: var(--text-gray);
+            padding: 4px 10px;
+            border-radius: 6px;
         }
 
-        footer { font-size: 12px; color: #999; text-align: center; margin-top: 40px; }
+        /* CATEGORY BORDERS */
+        .border-blue { border-left-color: #4A90E2; }
+        .border-purple { border-left-color: #9B59B6; }
+        .border-green { border-left-color: #2ECC71; }
+
+        .method-text { text-align: center; font-size: 12px; color: #BBB; margin-top: 30px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Kingdom Finance Planner</h1>
-            <div class="subtitle">Select a strategy • Honor God • Build Wealth</div>
-        </header>
 
-        <div class="controls-card">
-            <div class="input-group">
-                <label>Monthly Income</label>
-                <div class="money-wrapper">
-                    <span>R</span>
-                    <input type="number" id="income" value="60000" step="100">
-                </div>
-            </div>
+    <header>
+        <h1>Kingdom Finance</h1>
+        <div class="subtitle">Faithful Stewardship</div>
+    </header>
 
-            <div class="tithe-toggle">
-                <span class="toggle-label">✝ Deduct Tithe (10%) First?</span>
-                <label class="switch">
-                    <input type="checkbox" id="titheToggle" checked>
-                    <span class="slider"></span>
-                </label>
-            </div>
-
-            <div class="input-group">
-                <label>Select Your Budget Model</label>
-                <select id="planSelect">
-                    <option value="biblical">Biblical Stewardship (10/10/20/60)</option>
-                    <option value="503020">1️⃣ 50/30/20 Rule (Balanced)</option>
-                    <option value="702010">2️⃣ 70/20/10 Rule (Tight Budget)</option>
-                    <option value="602020">3️⃣ 60/20/20 Rule (Saver Focused)</option>
-                    <option value="payfirst">6️⃣ Pay Yourself First (20/80)</option>
-                    <option value="barebones">8️⃣ Bare-Bones / Survival (Essentials Only)</option>
-                </select>
-            </div>
+    <div class="income-card">
+        <label>Monthly Income</label>
+        <div class="input-wrapper">
+            <span class="currency-symbol">R</span>
+            <input type="number" id="income" value="60000" placeholder="0">
         </div>
 
-        <div id="results-area">
-            </div>
-        
-        <div id="method-tip" class="method-note"></div>
-
-        <footer>
-            "The plans of the diligent lead surely to abundance." - Prov 21:5
-        </footer>
+        <div class="strategy-container">
+            <label>Select Strategy</label>
+            <select id="strategy">
+                <option value="503020">1. Balanced (50/30/20)</option>
+                <option value="702010">2. Tight Budget (70/20/10)</option>
+                <option value="602020">3. Aggressive Saver (60/20/20)</option>
+                <option value="barebones">4. Bare Bones (Essentials)</option>
+            </select>
+        </div>
     </div>
 
+    <div class="card tithe-card">
+        <div class="cat-info">
+            <span class="cat-label">Firstfruits (Tithe)</span>
+            <span class="cat-amount">R <span id="tithe-val">0</span></span>
+        </div>
+        <div class="cat-pct">10%</div>
+    </div>
+
+    <div class="offering-note">
+        Remember: The Tithe is mandatory. Do not forget to give a freewill offering from the remainder.
+    </div>
+
+    <div id="results-container"></div>
+
+    <div class="method-text" id="method-desc"></div>
+
     <script>
-        // Data Models
+        const incomeInput = document.getElementById('income');
+        const strategySelect = document.getElementById('strategy');
+        const titheVal = document.getElementById('tithe-val');
+        const resultsContainer = document.getElementById('results-container');
+        const methodDesc = document.getElementById('method-desc');
+
+        const format = num => num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
         const strategies = {
-            'biblical': {
-                name: "Faithful Steward",
-                desc: "God's way: Firstfruits, Savings, then Living.",
-                splits: [
-                    { name: "Generosity/Offering", pct: 0.10, desc: "Kingdom projects & helping others" },
-                    { name: "Future & Debt", pct: 0.20, desc: "Savings, investments & debt clearing" },
-                    { name: "Living & Enjoyment", pct: 0.60, desc: "Household needs and wants" } // 10% is Tithe
-                ],
-                forceTithe: true // This plan implies Tithe is part of the structure
-            },
             '503020': {
-                name: "The 50/30/20 Rule",
-                desc: "The most popular balanced approach.",
+                desc: "50% Needs / 30% Wants / 20% Savings",
                 splits: [
-                    { name: "Needs", pct: 0.50, desc: "Rent, groceries, utilities, transport" },
-                    { name: "Wants", pct: 0.30, desc: "Entertainment, dining out, hobbies" },
-                    { name: "Savings & Debt", pct: 0.20, desc: "Future fund and loan repayments" }
+                    { label: "Needs & Bills", pct: 0.50, border: "border-blue" },
+                    { label: "Wants & Offering", pct: 0.30, border: "border-purple" },
+                    { label: "Savings & Debt", pct: 0.20, border: "border-green" }
                 ]
             },
             '702010': {
-                name: "The 70/20/10 Rule",
-                desc: "Best for tight incomes or high cost of living.",
+                desc: "70% Living / 20% Savings / 10% Extra",
                 splits: [
-                    { name: "Living Expenses", pct: 0.70, desc: "All essential daily living costs" },
-                    { name: "Savings/Debt", pct: 0.20, desc: "Emergency fund & payments" },
-                    { name: "Giving/Growth", pct: 0.10, desc: "Charity or personal education" }
+                    { label: "Living Expenses", pct: 0.70, border: "border-blue" },
+                    { label: "Savings & Debt", pct: 0.20, border: "border-green" },
+                    { label: "Generosity/Extra", pct: 0.10, border: "border-purple" }
                 ]
             },
             '602020': {
-                name: "The 60/20/20 Saver",
-                desc: "For those prioritizing aggressive saving.",
+                desc: "60% Essentials / 20% Lifestyle / 20% Invest",
                 splits: [
-                    { name: "Essentials", pct: 0.60, desc: "Basic needs and bills" },
-                    { name: "Lifestyle", pct: 0.20, desc: "Fun money and wants" },
-                    { name: "Savings", pct: 0.20, desc: "Investments and future building" }
-                ]
-            },
-            'payfirst': {
-                name: "Pay Yourself First",
-                desc: "Automate savings, then spend the rest.",
-                splits: [
-                    { name: "Savings (Automated)", pct: 0.20, desc: "Goes immediately to investment/savings" },
-                    { name: "The Rest", pct: 0.80, desc: "Living, bills, and enjoyment" }
+                    { label: "Essentials", pct: 0.60, border: "border-blue" },
+                    { label: "Lifestyle", pct: 0.20, border: "border-purple" },
+                    { label: "Investments", pct: 0.20, border: "border-green" }
                 ]
             },
             'barebones': {
-                name: "Bare-Bones / Recovery",
-                desc: "Survival mode. No luxuries.",
+                desc: "Strict Essentials Only",
                 splits: [
-                    { name: "Essentials", pct: 0.90, desc: "Strictly food, shelter, and transport" },
-                    { name: "Emergency Buffer", pct: 0.10, desc: "Small cash buffer for crises" }
+                    { label: "Core Essentials", pct: 0.90, border: "border-blue" },
+                    { label: "Emergency Cash", pct: 0.10, border: "border-green" }
                 ]
             }
         };
 
-        const incomeInput = document.getElementById('income');
-        const planSelect = document.getElementById('planSelect');
-        const titheToggle = document.getElementById('titheToggle');
-        const resultsArea = document.getElementById('results-area');
-        const methodTip = document.getElementById('method-tip');
-
-        const format = n => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-
         function calculate() {
-            const totalIncome = parseFloat(incomeInput.value) || 0;
-            const planKey = planSelect.value;
-            const plan = strategies[planKey];
-            const isTithing = titheToggle.checked;
-
-            resultsArea.innerHTML = ""; // Clear current results
-
-            // 1. Handle Tithe Logic
-            let calculableIncome = totalIncome;
-            let titheAmount = 0;
-
-            // If Toggle is ON OR if it's the Biblical plan (which forces it logically), we show Tithe
-            if (isTithing) {
-                titheAmount = totalIncome * 0.10;
-                calculableIncome = totalIncome - titheAmount;
-
-                // Render Tithe Card
-                const titheHtml = `
-                    <div class="cat tithe-row">
-                        <div class="cat-info">
-                            <div class="cat-header">
-                                <div class="cat-title">The Lord's Tithe</div>
-                                <div class="cat-percent">10%</div>
-                            </div>
-                            <div class="cat-desc">Firstfruits (Calculated on Gross)</div>
-                        </div>
-                        <div class="cat-amount">R${format(titheAmount)}</div>
-                    </div>
-                `;
-                resultsArea.insertAdjacentHTML('beforeend', titheHtml);
-            }
-
-            // 2. Loop through selected plan categories
-            // Note: If Biblical plan is selected and Tithe Toggle is OFF, 
-            // the percentages might look weird because Biblical assumes 10% is gone.
-            // For simplicity, we apply the plan percentages to the *Remaining* income if Tithe is on.
+            const income = parseFloat(incomeInput.value) || 0;
             
-            plan.splits.forEach(split => {
-                // If it's the Biblical plan, the percentages (10, 20, 60) sum to 90%. 
-                // We need to treat them relative to the remaining income if we want the math to be perfect,
-                // OR we treat them as percentages of the Gross. 
-                // To keep it robust: We apply the plan's % to the Calculable Income.
-                
-                // Adjustment for "Biblical" logic to make math sums correct visually:
-                let amount = 0;
-                let displayPct = (split.pct * 100) + "%";
-                
-                if (planKey === 'biblical') {
-                    // The biblical plan logic is unique because the splits are based on total.
-                    // If we already took tithe, we used 10%. 
-                    // The defined splits are 10, 20, 60. Sum = 90.
-                    // So we use Total Income for these calcs.
-                    amount = totalIncome * split.pct;
-                } else {
-                    // Standard plans (50/30/20) apply to the Net (after tithe)
-                    amount = calculableIncome * split.pct;
-                }
+            // Mandatory Tithe
+            const titheAmount = income * 0.10;
+            titheVal.textContent = format(titheAmount);
 
-                const cardHtml = `
-                    <div class="cat">
+            // Remainder for Strategy
+            const remainder = income - titheAmount;
+
+            // Strategy Calc
+            const selectedStrat = strategies[strategySelect.value];
+            methodDesc.textContent = selectedStrat.desc; // Simple footer text
+            
+            resultsContainer.innerHTML = ''; 
+
+            selectedStrat.splits.forEach(split => {
+                const amount = remainder * split.pct;
+                const percentDisplay = (split.pct * 100).toFixed(0) + "%";
+                
+                const html = `
+                    <div class="card ${split.border}">
                         <div class="cat-info">
-                            <div class="cat-header">
-                                <div class="cat-title">${split.name}</div>
-                                <div class="cat-percent">${displayPct} of Remainder</div>
-                            </div>
-                            <div class="cat-desc">${split.desc}</div>
+                            <span class="cat-label">${split.label}</span>
+                            <span class="cat-amount">R ${format(amount)}</span>
                         </div>
-                        <div class="cat-amount">R${format(amount)}</div>
+                        <div class="cat-pct">${percentDisplay}</div>
                     </div>
                 `;
-                resultsArea.insertAdjacentHTML('beforeend', cardHtml);
+                resultsContainer.insertAdjacentHTML('beforeend', html);
             });
-
-            // 3. Method Tip
-            let tipText = `Strategy: ${plan.desc}`;
-            if (planKey === 'barebones' || planKey === '702010') {
-                tipText += "<br><strong>💡 Tip:</strong> Consider using the Envelope Method (Cash) to stick to this strict budget.";
-            } else if (planKey === 'payfirst') {
-                tipText += "<br><strong>💡 Tip:</strong> Set up an automatic bank transfer for the savings portion immediately.";
-            }
-            methodTip.innerHTML = tipText;
         }
 
-        // Listeners
         incomeInput.addEventListener('input', calculate);
-        planSelect.addEventListener('change', calculate);
-        titheToggle.addEventListener('change', calculate);
-
-        // Init
+        strategySelect.addEventListener('change', calculate);
         calculate();
     </script>
 </body>
