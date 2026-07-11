@@ -1,281 +1,2243 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#ffffff">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#B78628" />
+    <meta name="description" content="Kingdom Finance — Faithful Stewardship" />
     <title>Kingdom Finance</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
     <style>
+        /* ============================================================
+               ROOT VARIABLES
+               ============================================================ */
         :root {
-            --primary: #B78628; /* Gold */
-            --primary-light: #FDF8EF;
-            --text-dark: #222222;
-            --text-gray: #666666;
+            --gold: #B78628;
+            --gold-light: #FDF8EF;
+            --gold-dark: #8A6D3B;
+            --gold-glow: rgba(183, 134, 40, 0.3);
+
             --bg: #F5F7FA;
-            --white: #ffffff;
-            --radius: 16px;
-            --shadow: 0 4px 12px rgba(0,0,0,0.04);
+            --bg-card: #ffffff;
+            --bg-input: #FAFAFA;
+            --bg-hover: #f0f0f0;
+
+            --text: #222222;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --text-inverse: #ffffff;
+
             --border: #E1E4E8;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --transition: 0.25s ease;
+
+            --nav-bg: #ffffff;
+            --nav-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        /* Dark Mode */
+        [data-theme="dark"] {
+            --bg: #111318;
+            --bg-card: #1A1D24;
+            --bg-input: #262A33;
+            --bg-hover: #2A2E3A;
+
+            --text: #EDEDED;
+            --text-secondary: #A0A5B0;
+            --text-muted: #6B707A;
+            --text-inverse: #EDEDED;
+
+            --border: #2C303A;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --nav-bg: #1A1D24;
+            --nav-shadow: 0 -2px 12px rgba(0, 0, 0, 0.5);
+
+            --gold-light: #1E1A10;
+        }
+        [data-theme="dark"] .tithe-card {
+            background: var(--gold-dark);
+        }
+        [data-theme="dark"] .offering-note {
+            background: #1E1A10;
+            border-color: var(--gold);
+            color: #D4A84B;
+        }
+        [data-theme="dark"] .card {
+            border-color: var(--border);
+        }
+        [data-theme="dark"] select {
+            background-color: var(--bg-input);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        [data-theme="dark"] .income-card {
+            background: var(--bg-card);
+        }
+        [data-theme="dark"] .dashboard-stat {
+            background: var(--bg-card);
+        }
+        [data-theme="dark"] .goal-card {
+            background: var(--bg-card);
+        }
+        [data-theme="dark"] .history-item {
+            background: var(--bg-card);
+        }
+        [data-theme="dark"] .advice-card {
+            background: var(--bg-card);
+        }
+        [data-theme="dark"] .calc-card {
+            background: var(--bg-card);
+        }
+        [data-theme="dark"] .tab-btn {
+            color: var(--text-secondary);
+        }
+        [data-theme="dark"] .tab-btn.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+
+        /* ============================================================
+               RESET & BASE
+               ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text-dark);
-            padding: 24px 20px 80px 20px;
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            padding: 0 16px 100px 16px;
+            transition: background var(--transition), color var(--transition);
+            min-height: 100vh;
         }
 
-        /* HEADER */
-        header { text-align: center; margin-bottom: 30px; }
-        h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-dark); margin-bottom: 4px; }
-        .subtitle { font-size: 14px; color: var(--text-gray); }
+        /* ============================================================
+               SCROLLBAR
+               ============================================================ */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 8px;
+        }
 
-        /* INPUT AREA */
-        .income-card {
-            background: var(--white);
-            padding: 30px 24px;
-            border-radius: var(--radius);
+        /* ============================================================
+               HEADER / BRANDING
+               ============================================================ */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0 12px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--gold), #D4A84B);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            font-weight: 800;
+            box-shadow: 0 4px 12px var(--gold-glow);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: var(--text);
+        }
+        .brand-text span {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all var(--transition);
+            color: var(--text-secondary);
             box-shadow: var(--shadow);
-            text-align: center;
-            margin-bottom: 24px;
+        }
+        .btn-icon:hover {
+            border-color: var(--gold);
+            color: var(--gold);
         }
 
-        label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 700;
-            color: #999;
-            margin-bottom: 10px;
+        .verse-banner {
+            background: var(--gold-light);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-style: italic;
+            color: var(--gold-dark);
+            border-left: 3px solid var(--gold);
+            margin-bottom: 20px;
+            transition: background var(--transition), color var(--transition);
+            line-height: 1.5;
+        }
+        .verse-banner strong {
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        /* ============================================================
+               TABS
+               ============================================================ */
+        .tab-nav {
+            display: flex;
+            gap: 2px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 4px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            flex-wrap: nowrap;
+        }
+
+        .tab-btn {
+            flex: 1 0 auto;
+            padding: 10px 14px;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+            white-space: nowrap;
+            font-family: var(--font);
+            min-width: 60px;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: var(--gold);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--gold-glow);
+        }
+        .tab-btn:hover:not(.active) {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeUp 0.3s ease;
+        }
+        .tab-content.active {
             display: block;
         }
 
-        .input-wrapper {
-            display: flex;
-            align-items: baseline;
-            justify-content: center;
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+               DASHBOARD
+               ============================================================ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
             margin-bottom: 20px;
         }
 
-        .currency-symbol { font-size: 24px; font-weight: 600; color: var(--text-dark); margin-right: 4px; }
-        
-        input[type="number"] {
-            border: none;
-            background: transparent;
-            font-size: 40px;
-            font-weight: 800;
-            color: var(--text-dark);
-            width: 100%;
-            text-align: center;
-            outline: none;
-            padding: 0;
-        }
-
-        /* SELECTOR */
-        .strategy-container {
-            border-top: 1px solid var(--border);
-            padding-top: 20px;
-            text-align: left;
-        }
-        select {
-            width: 100%;
-            padding: 14px;
-            font-size: 15px;
-            background: #FAFAFA;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--text-dark);
-            font-weight: 600;
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 14px center;
-            background-size: 16px;
-        }
-
-        /* CARDS */
-        .card {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-left: 4px solid transparent;
-        }
-
-        /* TITHE SPECIAL STYLE */
-        .tithe-card {
-            background: var(--primary);
-            color: white;
-            border: none;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 12px rgba(183, 134, 40, 0.3);
-        }
-        .tithe-card .cat-label { color: rgba(255,255,255,0.9); }
-        .tithe-card .cat-amount { color: white; }
-        .tithe-card .cat-pct { background: rgba(255,255,255,0.2); color: white; }
-
-        /* OFFERING NOTE */
-        .offering-note {
-            background: var(--primary-light);
-            color: #8A6D3B;
+        .dashboard-stat {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
             padding: 16px;
-            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: background var(--transition);
+        }
+        .dashboard-stat .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .dashboard-stat .value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 4px;
+        }
+        .dashboard-stat .value.gold {
+            color: var(--gold);
+        }
+        .dashboard-stat .value.green {
+            color: #2ECC71;
+        }
+        .dashboard-stat .value.red {
+            color: #E74C3C;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .chart-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            transition: background var(--transition);
+        }
+        .chart-box h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .chart-box canvas {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 180px;
+        }
+
+        /* ============================================================
+               BUDGET / CATEGORIES
+               ============================================================ */
+        .income-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            align-items: end;
+        }
+        .income-controls .field {
+            flex: 1 1 140px;
+            min-width: 120px;
+        }
+        .income-controls label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .income-controls input,
+        .income-controls select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            background: var(--bg-input);
+            color: var(--text);
+            transition: border var(--transition);
+            font-family: var(--font);
+        }
+        .income-controls input:focus,
+        .income-controls select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .category-item {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border-left: 3px solid var(--gold);
+            transition: background var(--transition);
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .category-item .cat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .category-item .cat-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .category-item .cat-controls input[type="number"] {
+            width: 56px;
+            padding: 4px 6px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            background: var(--bg-input);
+            color: var(--text);
+        }
+        .category-item .cat-controls input[type="number"]:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .category-item .cat-amount {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            min-width: 60px;
+            text-align: right;
+        }
+        .category-item .cat-pct-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--bg-hover);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .total-pct-indicator {
+            text-align: right;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+        .total-pct-indicator .pct-ok {
+            color: #2ECC71;
+        }
+        .total-pct-indicator .pct-error {
+            color: #E74C3C;
+        }
+
+        .tithe-card {
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 16px var(--gold-glow);
+        }
+        .tithe-card .cat-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .tithe-card .cat-amount {
+            color: #fff;
+        }
+        .tithe-card .cat-pct-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .offering-note {
+            background: var(--gold-light);
+            color: var(--gold-dark);
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
             font-size: 13px;
             line-height: 1.5;
-            margin-bottom: 24px;
+            margin: 16px 0;
             border: 1px solid rgba(183, 134, 40, 0.2);
             text-align: center;
             font-weight: 500;
+            transition: background var(--transition), color var(--transition);
         }
 
-        /* TEXT STYLES */
-        .cat-info { display: flex; flex-direction: column; }
-        .cat-label { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text-dark); }
-        .cat-amount { font-size: 20px; font-weight: 800; color: var(--text-dark); }
-        
-        .cat-pct {
-            font-size: 12px;
+        /* ============================================================
+               SAVINGS GOALS
+               ============================================================ */
+        .goal-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 12px;
+            transition: background var(--transition);
+        }
+        .goal-card .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .goal-card .goal-name {
+            font-size: 17px;
             font-weight: 700;
-            background: #F0F0F0;
-            color: var(--text-gray);
-            padding: 4px 10px;
+            color: var(--text);
+        }
+        .goal-card .goal-target {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .goal-card .goal-progress {
+            margin-top: 10px;
+        }
+        .goal-card .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .goal-card .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), #D4A84B);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+        }
+        .goal-card .goal-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+        .goal-card .goal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .goal-card .goal-actions button {
+            padding: 6px 14px;
+            border: none;
             border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font);
+        }
+        .goal-card .goal-actions .btn-add {
+            background: var(--gold);
+            color: #fff;
+        }
+        .goal-card .goal-actions .btn-add:hover {
+            opacity: 0.85;
+        }
+        .goal-card .goal-actions .btn-del {
+            background: #E74C3C;
+            color: #fff;
+        }
+        .goal-card .goal-actions .btn-del:hover {
+            opacity: 0.85;
         }
 
-        /* CATEGORY BORDERS */
-        .border-blue { border-left-color: #4A90E2; }
-        .border-purple { border-left-color: #9B59B6; }
-        .border-green { border-left-color: #2ECC71; }
+        .add-goal-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            align-items: end;
+        }
+        .add-goal-form .field {
+            flex: 1 1 120px;
+            min-width: 100px;
+        }
+        .add-goal-form label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .add-goal-form input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: var(--bg-input);
+            color: var(--text);
+            font-family: var(--font);
+        }
+        .add-goal-form input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .add-goal-form .btn-add-goal {
+            padding: 8px 20px;
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity var(--transition);
+            font-family: var(--font);
+            height: 42px;
+        }
+        .add-goal-form .btn-add-goal:hover {
+            opacity: 0.85;
+        }
 
-        .method-text { text-align: center; font-size: 12px; color: #BBB; margin-top: 30px; }
+        /* ============================================================
+               CALCULATORS
+               ============================================================ */
+        .calc-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            transition: background var(--transition);
+        }
+        .calc-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .calc-card .calc-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+        }
+        .calc-card .field {
+            flex: 1 1 120px;
+            min-width: 100px;
+        }
+        .calc-card label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .calc-card input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: var(--bg-input);
+            color: var(--text);
+            font-family: var(--font);
+        }
+        .calc-card input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .calc-card .calc-result {
+            margin-top: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--gold);
+        }
+        .calc-card .calc-result small {
+            font-weight: 400;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================
+               HISTORY
+               ============================================================ */
+        .history-item {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background var(--transition);
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .history-item .h-date {
+            font-weight: 600;
+            color: var(--text);
+        }
+        .history-item .h-income {
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .history-item .h-detail {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================
+               SETTINGS / EXPORT
+               ============================================================ */
+        .settings-group {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            transition: background var(--transition);
+        }
+        .settings-group h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .settings-group .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .settings-group .setting-row:last-child {
+            border-bottom: none;
+        }
+        .settings-group .setting-label {
+            font-size: 14px;
+            color: var(--text);
+        }
+        .settings-group select,
+        .settings-group input[type="text"] {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            background: var(--bg-input);
+            color: var(--text);
+            font-family: var(--font);
+        }
+        .settings-group select:focus,
+        .settings-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .export-buttons button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font);
+            background: var(--gold);
+            color: #fff;
+        }
+        .export-buttons button:hover {
+            opacity: 0.85;
+        }
+        .export-buttons button.secondary {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+        .export-buttons button.secondary:hover {
+            background: var(--border);
+        }
+
+        /* ============================================================
+               BUDGET HEALTH SCORE
+               ============================================================ */
+        .score-ring {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .score-ring .score-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .score-ring .score-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .score-ring .score-status {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            background: var(--gold-light);
+            color: var(--gold-dark);
+        }
+        .score-ring .score-status.excellent {
+            background: #2ECC71;
+            color: #fff;
+        }
+        .score-ring .score-status.good {
+            background: #F39C12;
+            color: #fff;
+        }
+        .score-ring .score-status.needs-improvement {
+            background: #E74C3C;
+            color: #fff;
+        }
+
+        /* ============================================================
+               ADVICE
+               ============================================================ */
+        .advice-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            border-left: 4px solid var(--gold);
+            transition: background var(--transition);
+        }
+        .advice-card .advice-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text);
+        }
+        .advice-card .advice-body {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            line-height: 1.6;
+        }
+
+        /* ============================================================
+               FOOTER
+               ============================================================ */
+        .app-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .app-footer .version {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================
+               RESPONSIVE
+               ============================================================ */
+        @media (max-width: 640px) {
+            body {
+                padding: 0 12px 90px 12px;
+            }
+            .brand-text h1 {
+                font-size: 17px;
+            }
+            .brand-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 18px;
+            }
+            .tab-btn {
+                font-size: 12px;
+                padding: 8px 10px;
+                min-width: 50px;
+            }
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .dashboard-stat .value {
+                font-size: 18px;
+            }
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            .income-controls {
+                flex-direction: column;
+            }
+            .income-controls .field {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+            .add-goal-form {
+                flex-direction: column;
+            }
+            .add-goal-form .field {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+            .calc-card .calc-row {
+                flex-direction: column;
+            }
+            .calc-card .field {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+            .settings-group .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .score-ring {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .verse-banner {
+                font-size: 12px;
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .dashboard-stat {
+                padding: 12px;
+            }
+            .dashboard-stat .value {
+                font-size: 16px;
+            }
+            .category-item .cat-controls input[type="number"] {
+                width: 48px;
+                font-size: 12px;
+            }
+        }
+
+        /* ============================================================
+               UTILITY
+               ============================================================ */
+        .hidden {
+            display: none !important;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Kingdom Finance</h1>
-        <div class="subtitle">Faithful Stewardship</div>
+    <!-- ============================================================
+    HEADER
+    ============================================================ -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-icon">👑</div>
+            <div class="brand-text">
+                <h1>Kingdom Finance</h1>
+                <span>Faithful Stewardship</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-icon" id="darkToggle" title="Toggle Dark Mode">🌙</button>
+        </div>
     </header>
 
-    <div class="income-card">
-        <label>Monthly Income</label>
-        <div class="input-wrapper">
-            <span class="currency-symbol">R</span>
-            <input type="number" id="income" value="60000" placeholder="0">
-        </div>
-
-        <div class="strategy-container">
-            <label>Select Strategy</label>
-            <select id="strategy">
-                <option value="503020">1. Balanced (50/30/20)</option>
-                <option value="702010">2. Tight Budget (70/20/10)</option>
-                <option value="602020">3. Aggressive Saver (60/20/20)</option>
-                <option value="barebones">4. Bare Bones (Essentials)</option>
-            </select>
-        </div>
+    <!-- Bible Verse -->
+    <div class="verse-banner" id="verseBanner">
+        “Honor the LORD with your wealth and with the firstfruits of all your produce.” — <strong>Proverbs 3:9</strong>
     </div>
 
-    <div class="card tithe-card">
-        <div class="cat-info">
-            <span class="cat-label">Firstfruits (Tithe)</span>
-            <span class="cat-amount">R <span id="tithe-val">0</span></span>
+    <!-- ============================================================
+    TAB NAVIGATION
+    ============================================================ -->
+    <nav class="tab-nav" id="tabNav">
+        <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="tab-btn" data-tab="budget">💰 Budget</button>
+        <button class="tab-btn" data-tab="goals">🎯 Goals</button>
+        <button class="tab-btn" data-tab="calculators">🧮 Calculators</button>
+        <button class="tab-btn" data-tab="history">📜 History</button>
+        <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
+    </nav>
+
+    <!-- ============================================================
+    TAB: DASHBOARD
+    ============================================================ -->
+    <section class="tab-content active" id="tab-dashboard">
+
+        <!-- Summary Stats -->
+        <div class="dashboard-grid" id="dashStats">
+            <div class="dashboard-stat"><div class="label">Income</div><div class="value gold" id="dashIncome">R 0</div></div>
+            <div class="dashboard-stat"><div class="label">Tithe</div><div class="value" id="dashTithe">R 0</div></div>
+            <div class="dashboard-stat"><div class="label">Expenses</div><div class="value red" id="dashExpenses">R 0</div></div>
+            <div class="dashboard-stat"><div class="label">Remaining</div><div class="value green" id="dashRemaining">R 0</div></div>
         </div>
-        <div class="cat-pct">10%</div>
-    </div>
 
-    <div class="offering-note">
-        Remember: The Tithe is mandatory. Do not forget to give a freewill offering from the remainder.
-    </div>
+        <!-- Charts -->
+        <div class="chart-row">
+            <div class="chart-box"><h4>📊 Spending Breakdown</h4><canvas id="pieChart"></canvas></div>
+            <div class="chart-box"><h4>📈 Category Comparison</h4><canvas id="barChart"></canvas></div>
+        </div>
 
-    <div id="results-container"></div>
+        <!-- Budget Health Score -->
+        <div class="calc-card">
+            <h3>💚 Budget Health Score</h3>
+            <div class="score-ring" id="scoreRing">
+                <span class="score-number" id="scoreNumber">0</span>
+                <span class="score-label">/ 100</span>
+                <span class="score-status" id="scoreStatus">—</span>
+            </div>
+        </div>
 
-    <div class="method-text" id="method-desc"></div>
+        <!-- Financial Advice -->
+        <div class="advice-card" id="adviceCard">
+            <div class="advice-title">💡 Financial Advice</div>
+            <div class="advice-body" id="adviceBody">Adjust your budget to see personalized advice.</div>
+        </div>
 
+        <!-- Emergency Fund Snapshot -->
+        <div class="calc-card">
+            <h3>🛡️ Emergency Fund Snapshot</h3>
+            <div id="emergencySnapshot">Enter your monthly expenses in the Budget tab to see a recommendation.</div>
+        </div>
+
+    </section>
+
+    <!-- ============================================================
+    TAB: BUDGET
+    ============================================================ -->
+    <section class="tab-content" id="tab-budget">
+
+        <!-- Income Controls -->
+        <div class="income-controls">
+            <div class="field">
+                <label>Income</label>
+                <input type="number" id="budgetIncome" value="60000" step="100" />
+            </div>
+            <div class="field">
+                <label>Frequency</label>
+                <select id="incomeFreq">
+                    <option value="weekly">Weekly</option>
+                    <option value="fortnightly">Fortnightly</option>
+                    <option value="monthly" selected>Monthly</option>
+                    <option value="annual">Annual</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Currency</label>
+                <select id="budgetCurrency">
+                    <option value="R">R (ZAR)</option>
+                    <option value="$">$ (USD)</option>
+                    <option value="€">€ (EUR)</option>
+                    <option value="£">£ (GBP)</option>
+                </select>
+            </div>
+            <div class="field" style="flex:0 0 auto;">
+                <label>&nbsp;</label>
+                <button class="btn-add-goal" id="applyBudgetBtn" style="padding:8px 20px;">Apply</button>
+            </div>
+        </div>
+
+        <!-- Tithe -->
+        <div class="category-item tithe-card" style="margin-bottom:12px;">
+            <span class="cat-label">⛪ Tithe (Firstfruits)</span>
+            <span class="cat-amount" id="titheDisplay">R 0</span>
+            <span class="cat-pct-badge">10%</span>
+        </div>
+
+        <div class="offering-note">
+            ❤️ Remember: The Tithe is mandatory. Give a freewill offering from the remainder.
+        </div>
+
+        <!-- Categories -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <h3 style="font-size:16px;font-weight:700;color:var(--text);">📂 Allocations</h3>
+            <span class="total-pct-indicator" id="totalPctDisplay">Total: <span class="pct-ok">100%</span></span>
+        </div>
+
+        <div class="category-grid" id="categoryGrid"></div>
+
+        <button class="btn-add-goal" id="resetCategoriesBtn" style="margin-top:16px;background:var(--bg-hover);color:var(--text);width:100%;padding:12px;border:none;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;font-family:var(--font);">
+            ↻ Reset to Default Percentages
+        </button>
+
+        <!-- Income Sources -->
+        <div style="margin-top:24px;background:var(--bg-card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text);">💼 Income Sources</h3>
+            <div id="incomeSourcesContainer" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+            <div style="margin-top:10px;font-weight:700;color:var(--gold);" id="totalIncomeDisplay">Total: R 0</div>
+        </div>
+
+    </section>
+
+    <!-- ============================================================
+    TAB: GOALS
+    ============================================================ -->
+    <section class="tab-content" id="tab-goals">
+
+        <div class="add-goal-form">
+            <div class="field">
+                <label>Goal Name</label>
+                <input type="text" id="goalNameInput" placeholder="e.g. New Car" />
+            </div>
+            <div class="field">
+                <label>Target Amount</label>
+                <input type="number" id="goalTargetInput" placeholder="250000" />
+            </div>
+            <div class="field">
+                <label>Current Savings</label>
+                <input type="number" id="goalCurrentInput" placeholder="42000" />
+            </div>
+            <button class="btn-add-goal" id="addGoalBtn">+ Add Goal</button>
+        </div>
+
+        <div id="goalsContainer"></div>
+
+    </section>
+
+    <!-- ============================================================
+    TAB: CALCULATORS
+    ============================================================ -->
+    <section class="tab-content" id="tab-calculators">
+
+        <!-- Emergency Fund -->
+        <div class="calc-card">
+            <h3>🛡️ Emergency Fund Calculator</h3>
+            <div class="calc-row">
+                <div class="field">
+                    <label>Monthly Expenses</label>
+                    <input type="number" id="emergencyMonthly" value="12000" />
+                </div>
+                <div class="field" style="flex:0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn-add-goal" id="calcEmergencyBtn" style="padding:8px 20px;">Calculate</button>
+                </div>
+            </div>
+            <div class="calc-result" id="emergencyResult">Recommended: R 72 000</div>
+        </div>
+
+        <!-- Debt Payoff -->
+        <div class="calc-card">
+            <h3>💳 Debt Payoff Calculator</h3>
+            <div class="calc-row">
+                <div class="field"><label>Debt Amount</label><input type="number" id="debtAmount" value="45000" /></div>
+                <div class="field"><label>Interest Rate %</label><input type="number" id="debtRate" value="12" step="0.1" /></div>
+                <div class="field"><label>Monthly Payment</label><input type="number" id="debtPayment" value="2500" /></div>
+                <div class="field" style="flex:0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn-add-goal" id="calcDebtBtn" style="padding:8px 20px;">Calculate</button>
+                </div>
+            </div>
+            <div class="calc-result" id="debtResult">Debt-free in 20 months</div>
+        </div>
+
+        <!-- Investment -->
+        <div class="calc-card">
+            <h3>📈 Investment Calculator</h3>
+            <div class="calc-row">
+                <div class="field"><label>Monthly Investment</label><input type="number" id="invMonthly" value="3000" /></div>
+                <div class="field"><label>Years</label><input type="number" id="invYears" value="20" /></div>
+                <div class="field"><label>Return %</label><input type="number" id="invReturn" value="10" step="0.1" /></div>
+                <div class="field" style="flex:0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn-add-goal" id="calcInvBtn" style="padding:8px 20px;">Calculate</button>
+                </div>
+            </div>
+            <div class="calc-result" id="invResult">Future Value: R 2 277 000</div>
+        </div>
+
+    </section>
+
+    <!-- ============================================================
+    TAB: HISTORY
+    ============================================================ -->
+    <section class="tab-content" id="tab-history">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+            <h3 style="font-size:16px;font-weight:700;color:var(--text);">📜 Monthly Budget History</h3>
+            <button class="btn-add-goal" id="saveHistoryBtn" style="padding:6px 16px;font-size:13px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;font-family:var(--font);">💾 Save Current Month</button>
+        </div>
+
+        <div id="historyContainer"></div>
+
+        <div style="margin-top:12px;text-align:center;font-size:13px;color:var(--text-muted);" id="historyEmpty">No history yet. Save your first month!</div>
+
+    </section>
+
+    <!-- ============================================================
+    TAB: SETTINGS
+    ============================================================ -->
+    <section class="tab-content" id="tab-settings">
+
+        <div class="settings-group">
+            <h3>🌓 Appearance</h3>
+            <div class="setting-row">
+                <span class="setting-label">Dark Mode</span>
+                <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer;">
+                    <input type="checkbox" id="darkModeCheck" /> Enable Dark Mode
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <h3>💱 Currency</h3>
+            <div class="setting-row">
+                <span class="setting-label">Default Currency</span>
+                <select id="settingsCurrency">
+                    <option value="R">R (ZAR)</option>
+                    <option value="$">$ (USD)</option>
+                    <option value="€">€ (EUR)</option>
+                    <option value="£">£ (GBP)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <h3>📤 Export Data</h3>
+            <div class="export-buttons">
+                <button id="exportPDF">📄 PDF</button>
+                <button id="exportExcel">📊 Excel</button>
+                <button id="exportCSV">📋 CSV</button>
+                <button id="exportPrint" class="secondary">🖨️ Print</button>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <h3>💾 Data Management</h3>
+            <div class="setting-row">
+                <span class="setting-label">Reset All Data</span>
+                <button id="resetDataBtn" style="padding:6px 16px;background:#E74C3C;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;font-family:var(--font);">⚠️ Reset</button>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <h3>📖 About</h3>
+            <div style="font-size:14px;color:var(--text-secondary);line-height:1.6;">
+                <p><strong>Kingdom Finance</strong> — Faithful Stewardship</p>
+                <p>Version 2.0.0 · Built with ❤️</p>
+                <p style="margin-top:4px;font-size:13px;color:var(--text-muted);">“Honor the Lord with your wealth.” — Proverbs 3:9</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ============================================================
+    FOOTER
+    ============================================================ -->
+    <footer class="app-footer">
+        <span class="version">Kingdom Finance v2.0.0</span>
+        <span>“Honor the LORD with your wealth” — Proverbs 3:9</span>
+        <span style="font-size:11px;color:var(--text-muted);">© 2026 · Faithful Stewardship</span>
+    </footer>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
     <script>
-        const incomeInput = document.getElementById('income');
-        const strategySelect = document.getElementById('strategy');
-        const titheVal = document.getElementById('tithe-val');
-        const resultsContainer = document.getElementById('results-container');
-        const methodDesc = document.getElementById('method-desc');
+        (function() {
+            'use strict';
 
-        const format = num => num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            // ============================================================
+            // STATE
+            // ============================================================
+            const DEFAULT_CATEGORIES = {
+                'Housing': 25,
+                'Food': 15,
+                'Transport': 10,
+                'Utilities': 8,
+                'Airtime & Internet': 5,
+                'Tithe': 10,
+                'Offering': 5,
+                'Debt': 5,
+                'Emergency Fund': 10,
+                'Investments': 7,
+                'Education': 3,
+                'Entertainment': 2,
+            };
 
-        const strategies = {
-            '503020': {
-                desc: "50% Needs / 30% Wants / 20% Savings",
-                splits: [
-                    { label: "Needs & Bills", pct: 0.50, border: "border-blue" },
-                    { label: "Wants & Offering", pct: 0.30, border: "border-purple" },
-                    { label: "Savings & Debt", pct: 0.20, border: "border-green" }
-                ]
-            },
-            '702010': {
-                desc: "70% Living / 20% Savings / 10% Extra",
-                splits: [
-                    { label: "Living Expenses", pct: 0.70, border: "border-blue" },
-                    { label: "Savings & Debt", pct: 0.20, border: "border-green" },
-                    { label: "Generosity/Extra", pct: 0.10, border: "border-purple" }
-                ]
-            },
-            '602020': {
-                desc: "60% Essentials / 20% Lifestyle / 20% Invest",
-                splits: [
-                    { label: "Essentials", pct: 0.60, border: "border-blue" },
-                    { label: "Lifestyle", pct: 0.20, border: "border-purple" },
-                    { label: "Investments", pct: 0.20, border: "border-green" }
-                ]
-            },
-            'barebones': {
-                desc: "Strict Essentials Only",
-                splits: [
-                    { label: "Core Essentials", pct: 0.90, border: "border-blue" },
-                    { label: "Emergency Cash", pct: 0.10, border: "border-green" }
-                ]
+            const CATEGORY_ICONS = {
+                'Housing': '🏠',
+                'Food': '🍞',
+                'Transport': '🚗',
+                'Utilities': '💡',
+                'Airtime & Internet': '📱',
+                'Tithe': '⛪',
+                'Offering': '❤️',
+                'Debt': '💳',
+                'Emergency Fund': '💰',
+                'Investments': '📈',
+                'Education': '🎓',
+                'Entertainment': '🎉',
+            };
+
+            // Personal allocation preset (user's custom)
+            const PERSONAL_ALLOCATION = {
+                'Housing': 20,
+                'Food': 10,
+                'Transport': 8,
+                'Utilities': 5,
+                'Airtime & Internet': 4,
+                'Tithe': 10,
+                'Offering': 5,
+                'Debt': 3,
+                'Emergency Fund': 10,
+                'Investments': 10,
+                'Education': 5,
+                'Entertainment': 10,
+            };
+
+            let state = {
+                income: 60000,
+                frequency: 'monthly',
+                currency: 'R',
+                categories: { ...DEFAULT_CATEGORIES },
+                goals: [],
+                history: [],
+                incomeSources: {
+                    'Salary': 45000,
+                    'Business': 10000,
+                    'Rental Income': 5000,
+                    'Freelancing': 0,
+                    'Other': 0,
+                },
+                darkMode: false,
+            };
+
+            // ============================================================
+            // DOM REFS
+            // ============================================================
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => document.querySelectorAll(s);
+
+            // ============================================================
+            // HELPERS
+            // ============================================================
+            function formatCurrency(amount, currency = state.currency) {
+                const num = Number(amount);
+                if (isNaN(num)) return currency + ' 0';
+                return currency + ' ' + num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
             }
-        };
 
-        function calculate() {
-            const income = parseFloat(incomeInput.value) || 0;
-            
-            // Mandatory Tithe
-            const titheAmount = income * 0.10;
-            titheVal.textContent = format(titheAmount);
+            function getEffectiveIncome() {
+                const freq = state.frequency;
+                let annual = 0;
+                for (const [src, val] of Object.entries(state.incomeSources)) {
+                    annual += Number(val) || 0;
+                }
+                if (annual === 0) annual = Number(state.income) || 0;
 
-            // Remainder for Strategy
-            const remainder = income - titheAmount;
+                switch (freq) {
+                    case 'weekly':
+                        return annual / 52;
+                    case 'fortnightly':
+                        return annual / 26;
+                    case 'annual':
+                        return annual;
+                    case 'monthly':
+                    default:
+                        return annual / 12;
+                }
+            }
 
-            // Strategy Calc
-            const selectedStrat = strategies[strategySelect.value];
-            methodDesc.textContent = selectedStrat.desc; // Simple footer text
-            
-            resultsContainer.innerHTML = ''; 
+            function getMonthlyIncome() {
+                const freq = state.frequency;
+                let annual = 0;
+                for (const [src, val] of Object.entries(state.incomeSources)) {
+                    annual += Number(val) || 0;
+                }
+                if (annual === 0) annual = Number(state.income) || 0;
 
-            selectedStrat.splits.forEach(split => {
-                const amount = remainder * split.pct;
-                const percentDisplay = (split.pct * 100).toFixed(0) + "%";
-                
-                const html = `
-                    <div class="card ${split.border}">
-                        <div class="cat-info">
-                            <span class="cat-label">${split.label}</span>
-                            <span class="cat-amount">R ${format(amount)}</span>
+                switch (freq) {
+                    case 'weekly':
+                        return annual / 52 * 4.33;
+                    case 'fortnightly':
+                        return annual / 26 * 2.17;
+                    case 'annual':
+                        return annual / 12;
+                    case 'monthly':
+                    default:
+                        return annual / 12;
+                }
+            }
+
+            function getTotalCategoriesPct() {
+                let total = 0;
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key !== 'Tithe') total += Number(val) || 0;
+                }
+                return total;
+            }
+
+            function getCategoryAmount(cat, monthlyIncome) {
+                const pct = Number(state.categories[cat]) || 0;
+                return monthlyIncome * (pct / 100);
+            }
+
+            function getTitheAmount(monthlyIncome) {
+                return monthlyIncome * 0.10;
+            }
+
+            function getRemainder(monthlyIncome) {
+                const tithe = getTitheAmount(monthlyIncome);
+                let totalOther = 0;
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key !== 'Tithe') {
+                        totalOther += monthlyIncome * (Number(val) / 100);
+                    }
+                }
+                return monthlyIncome - tithe - totalOther;
+            }
+
+            function getTotalExpenses(monthlyIncome) {
+                const tithe = getTitheAmount(monthlyIncome);
+                let total = tithe;
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key !== 'Tithe') {
+                        total += monthlyIncome * (Number(val) / 100);
+                    }
+                }
+                return total;
+            }
+
+            // ============================================================
+            // PERSISTENCE
+            // ============================================================
+            function saveState() {
+                try {
+                    localStorage.setItem('kingdomFinanceState', JSON.stringify(state));
+                } catch (_) {}
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem('kingdomFinanceState');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        state = parsed;
+                        for (const key of Object.keys(DEFAULT_CATEGORIES)) {
+                            if (!(key in state.categories)) {
+                                state.categories[key] = DEFAULT_CATEGORIES[key];
+                            }
+                        }
+                        const defaultSources = {
+                            'Salary': 45000,
+                            'Business': 10000,
+                            'Rental Income': 5000,
+                            'Freelancing': 0,
+                            'Other': 0,
+                        };
+                        for (const key of Object.keys(defaultSources)) {
+                            if (!(key in state.incomeSources)) {
+                                state.incomeSources[key] = defaultSources[key];
+                            }
+                        }
+                        if (!state.goals) state.goals = [];
+                        if (!state.history) state.history = [];
+                        return true;
+                    }
+                } catch (_) {}
+                return false;
+            }
+
+            // ============================================================
+            // SAFE CHART DESTROY
+            // ============================================================
+            function safeDestroyChart(chartRef) {
+                if (chartRef && typeof chartRef.destroy === 'function') {
+                    try {
+                        chartRef.destroy();
+                    } catch (_) { /* ignore */ }
+                }
+                return null;
+            }
+
+            // ============================================================
+            // DARK MODE
+            // ============================================================
+            function applyDarkMode(dark) {
+                document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+                document.getElementById('darkModeCheck').checked = dark;
+                document.getElementById('darkToggle').textContent = dark ? '☀️' : '🌙';
+                state.darkMode = dark;
+                saveState();
+                // Destroy charts safely before re-rendering
+                window.pieChart = safeDestroyChart(window.pieChart);
+                window.barChart = safeDestroyChart(window.barChart);
+                renderCharts();
+            }
+
+            // ============================================================
+            // RENDER: DASHBOARD
+            // ============================================================
+            function renderDashboard() {
+                const monthly = getMonthlyIncome();
+                const tithe = getTitheAmount(monthly);
+                const expenses = getTotalExpenses(monthly);
+                const remaining = monthly - expenses;
+
+                document.getElementById('dashIncome').textContent = formatCurrency(monthly);
+                document.getElementById('dashTithe').textContent = formatCurrency(tithe);
+                document.getElementById('dashExpenses').textContent = formatCurrency(expenses);
+                document.getElementById('dashRemaining').textContent = formatCurrency(remaining);
+
+                const score = calculateHealthScore(monthly);
+                document.getElementById('scoreNumber').textContent = score;
+                const statusEl = document.getElementById('scoreStatus');
+                if (score >= 85) {
+                    statusEl.textContent = '🌟 Excellent';
+                    statusEl.className = 'score-status excellent';
+                } else if (score >= 65) {
+                    statusEl.textContent = '👍 Good';
+                    statusEl.className = 'score-status good';
+                } else {
+                    statusEl.textContent = '⚠️ Needs Improvement';
+                    statusEl.className = 'score-status needs-improvement';
+                }
+
+                renderAdvice(monthly);
+
+                const emergencyMonthly = Number(document.getElementById('emergencyMonthly').value) || 0;
+                if (emergencyMonthly > 0) {
+                    document.getElementById('emergencySnapshot').innerHTML =
+                        `Recommended emergency fund: <strong>${formatCurrency(emergencyMonthly * 6)}</strong> (6 months)`;
+                } else {
+                    document.getElementById('emergencySnapshot').textContent =
+                        'Enter your monthly expenses in the Budget tab to see a recommendation.';
+                }
+            }
+
+            // ============================================================
+            // HEALTH SCORE
+            // ============================================================
+            function calculateHealthScore(monthly) {
+                const tithe = getTitheAmount(monthly);
+                const expenses = getTotalExpenses(monthly);
+                const remaining = monthly - expenses;
+
+                let score = 100;
+
+                if (tithe < monthly * 0.09) score -= 15;
+                else if (tithe >= monthly * 0.10) score += 5;
+
+                const savingsPct = (Number(state.categories['Emergency Fund'] || 0) + Number(state.categories['Investments'] ||
+                0));
+                if (savingsPct < 10) score -= 10;
+                else if (savingsPct >= 20) score += 5;
+
+                if (remaining < 0) score -= 20;
+                else if (remaining < monthly * 0.05) score -= 5;
+                else if (remaining >= monthly * 0.10) score += 5;
+
+                const debtPct = Number(state.categories['Debt'] || 0);
+                if (debtPct > 15) score -= 10;
+                else if (debtPct === 0) score += 5;
+
+                return Math.min(100, Math.max(0, Math.round(score)));
+            }
+
+            // ============================================================
+            // ADVICE
+            // ============================================================
+            function renderAdvice(monthly) {
+                const advice = [];
+                const tithe = getTitheAmount(monthly);
+                const expenses = getTotalExpenses(monthly);
+                const remaining = monthly - expenses;
+
+                if (tithe < monthly * 0.10) {
+                    advice.push('⚡ Your tithe is below 10%. Consider honoring God with your firstfruits.');
+                }
+
+                const savingsPct = (Number(state.categories['Emergency Fund'] || 0) + Number(state.categories['Investments'] ||
+                0));
+                if (savingsPct < 15) {
+                    advice.push('💰 Aim to save at least 15% of your income for emergencies and investments.');
+                }
+
+                if (remaining < 0) {
+                    advice.push(`⚠️ You are overspending by ${formatCurrency(Math.abs(remaining))}. Review your categories.`);
+                } else if (remaining < monthly * 0.05) {
+                    advice.push(`📉 Your remaining buffer is thin (${formatCurrency(remaining)}). Build more margin.`);
+                } else if (remaining > monthly * 0.20) {
+                    advice.push(`🌟 Great job! You have ${formatCurrency(remaining)} remaining. Consider increasing savings or giving.`);
+                }
+
+                const debtPct = Number(state.categories['Debt'] || 0);
+                if (debtPct > 10) {
+                    advice.push('💳 Your debt allocation is high. Prioritize paying down high-interest debt.');
+                }
+
+                if (advice.length === 0) {
+                    advice.push('✅ Excellent stewardship! Your budget is well-balanced. Keep it up!');
+                }
+
+                document.getElementById('adviceBody').textContent = advice.join(' ');
+            }
+
+            // ============================================================
+            // RENDER: CHARTS
+            // ============================================================
+            function renderCharts() {
+                const monthly = getMonthlyIncome();
+                const labels = [];
+                const data = [];
+                const colors = [];
+
+                labels.push('⛪ Tithe');
+                data.push(getTitheAmount(monthly));
+                colors.push('#B78628');
+
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key === 'Tithe') continue;
+                    const amount = monthly * (Number(val) / 100);
+                    if (amount > 0) {
+                        labels.push((CATEGORY_ICONS[key] || '') + ' ' + key);
+                        data.push(amount);
+                        colors.push(getColorForKey(key));
+                    }
+                }
+
+                const isDark = state.darkMode;
+                const textColor = isDark ? '#A0A5B0' : '#666666';
+                const gridColor = isDark ? '#2C303A' : '#E1E4E8';
+
+                // Pie Chart
+                const pieCtx = document.getElementById('pieChart').getContext('2d');
+                window.pieChart = safeDestroyChart(window.pieChart);
+                window.pieChart = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{ data: data, backgroundColor: colors, borderColor: isDark ? '#1A1D24' : '#fff',
+                            borderWidth: 2 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: { legend: { display: true, position: 'bottom', labels: { color: textColor,
+                                    font: { size: 10 }, boxWidth: 12, padding: 8 } } },
+                        cutout: '60%',
+                    }
+                });
+
+                // Bar Chart
+                const barCtx = document.getElementById('barChart').getContext('2d');
+                window.barChart = safeDestroyChart(window.barChart);
+                const barLabels = labels.slice(0, 8);
+                const barData = data.slice(0, 8);
+                const barColors = colors.slice(0, 8);
+                window.barChart = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: barLabels,
+                        datasets: [{ label: 'Monthly Amount', data: barData, backgroundColor: barColors,
+                            borderRadius: 4 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: textColor, font: { size: 9 } },
+                            grid: { color: gridColor } },
+                            x: { ticks: { color: textColor, font: { size: 9 }, maxRotation: 30 } }
+                        }
+                    }
+                });
+            }
+
+            function getColorForKey(key) {
+                const colors = {
+                    'Housing': '#4A90E2',
+                    'Food': '#2ECC71',
+                    'Transport': '#F39C12',
+                    'Utilities': '#9B59B6',
+                    'Airtime & Internet': '#1ABC9C',
+                    'Offering': '#E74C3C',
+                    'Debt': '#E67E22',
+                    'Emergency Fund': '#2ECC71',
+                    'Investments': '#3498DB',
+                    'Education': '#9B59B6',
+                    'Entertainment': '#E74C3C',
+                };
+                return colors[key] || '#B78628';
+            }
+
+            // ============================================================
+            // RENDER: BUDGET CATEGORIES
+            // ============================================================
+            function renderBudget() {
+                const monthly = getMonthlyIncome();
+                const tithe = getTitheAmount(monthly);
+                document.getElementById('titheDisplay').textContent = formatCurrency(tithe);
+
+                document.getElementById('budgetIncome').value = state.income;
+                document.getElementById('incomeFreq').value = state.frequency;
+                document.getElementById('budgetCurrency').value = state.currency;
+
+                const grid = document.getElementById('categoryGrid');
+                grid.innerHTML = '';
+
+                let totalPct = 0;
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key === 'Tithe') continue;
+                    totalPct += Number(val) || 0;
+                    const amount = monthly * (Number(val) / 100);
+                    const icon = CATEGORY_ICONS[key] || '📂';
+                    const div = document.createElement('div');
+                    div.className = 'category-item';
+                    div.innerHTML = `
+                        <span class="cat-label">${icon} ${key}</span>
+                        <div class="cat-controls">
+                            <input type="number" class="cat-pct-input" data-key="${key}" value="${Number(val)}" min="0" max="100" step="0.5" />
+                            <span class="cat-pct-badge">%</span>
+                            <span class="cat-amount">${formatCurrency(amount)}</span>
                         </div>
-                        <div class="cat-pct">${percentDisplay}</div>
-                    </div>
-                `;
-                resultsContainer.insertAdjacentHTML('beforeend', html);
-            });
-        }
+                    `;
+                    grid.appendChild(div);
+                }
 
-        incomeInput.addEventListener('input', calculate);
-        strategySelect.addEventListener('change', calculate);
-        calculate();
+                const totalEl = document.getElementById('totalPctDisplay');
+                const totalSpan = totalEl.querySelector('span');
+                totalSpan.textContent = totalPct.toFixed(1) + '%';
+                totalSpan.className = Math.abs(totalPct - 100) < 0.5 ? 'pct-ok' : 'pct-error';
+
+                renderIncomeSources();
+
+                renderDashboard();
+                renderCharts();
+                renderGoals();
+                renderHistory();
+                updateCalculators();
+            }
+
+            // ============================================================
+            // RENDER: INCOME SOURCES
+            // ============================================================
+            function renderIncomeSources() {
+                const container = document.getElementById('incomeSourcesContainer');
+                container.innerHTML = '';
+                let total = 0;
+                for (const [key, val] of Object.entries(state.incomeSources)) {
+                    total += Number(val) || 0;
+                    const div = document.createElement('div');
+                    div.style.cssText =
+                        'display:flex;align-items:center;gap:6px;background:var(--bg-input);padding:6px 10px;border-radius:6px;';
+                    div.innerHTML = `
+                        <span style="font-size:13px;font-weight:500;flex:1;color:var(--text);">${key}</span>
+                        <input type="number" class="source-input" data-source="${key}" value="${Number(val)}" style="width:80px;padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:13px;background:var(--bg-card);color:var(--text);text-align:right;" />
+                    `;
+                    container.appendChild(div);
+                }
+                document.getElementById('totalIncomeDisplay').textContent = 'Total: ' + formatCurrency(total);
+
+                document.querySelectorAll('.source-input').forEach(inp => {
+                    inp.addEventListener('change', function() {
+                        const key = this.dataset.source;
+                        const val = parseFloat(this.value) || 0;
+                        state.incomeSources[key] = val;
+                        saveState();
+                        renderBudget();
+                    });
+                    inp.addEventListener('input', function() {
+                        let sum = 0;
+                        document.querySelectorAll('.source-input').forEach(i => {
+                            sum += parseFloat(i.value) || 0;
+                        });
+                        document.getElementById('totalIncomeDisplay').textContent = 'Total: ' + formatCurrency(
+                        sum);
+                    });
+                });
+            }
+
+            // ============================================================
+            // RENDER: GOALS
+            // ============================================================
+            function renderGoals() {
+                const container = document.getElementById('goalsContainer');
+                container.innerHTML = '';
+                if (state.goals.length === 0) {
+                    container.innerHTML =
+                        '<div style="text-align:center;color:var(--text-muted);padding:20px;">No savings goals yet. Add one above!</div>';
+                    return;
+                }
+                state.goals.forEach((goal, idx) => {
+                    const pct = goal.target > 0 ? Math.min(100, (goal.current / goal.target) * 100) : 0;
+                    const div = document.createElement('div');
+                    div.className = 'goal-card';
+                    div.innerHTML = `
+                        <div class="goal-header">
+                            <span class="goal-name">🎯 ${goal.name}</span>
+                            <span class="goal-target">Target: ${formatCurrency(goal.target)}</span>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width:${pct}%;"></div>
+                            </div>
+                            <div class="goal-stats">
+                                <span>${formatCurrency(goal.current)} saved</span>
+                                <span>${pct.toFixed(1)}%</span>
+                            </div>
+                        </div>
+                        <div class="goal-actions">
+                            <button class="btn-add" data-goal="${idx}" data-add="1000">+ R 1,000</button>
+                            <button class="btn-add" data-goal="${idx}" data-add="5000">+ R 5,000</button>
+                            <button class="btn-add" data-goal="${idx}" data-add="10000">+ R 10,000</button>
+                            <button class="btn-del" data-goal="${idx}">✕ Remove</button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+
+                container.querySelectorAll('.btn-add').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.goal);
+                        const add = parseFloat(this.dataset.add);
+                        state.goals[idx].current = (state.goals[idx].current || 0) + add;
+                        saveState();
+                        renderGoals();
+                        renderDashboard();
+                    });
+                });
+                container.querySelectorAll('.btn-del').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.goal);
+                        state.goals.splice(idx, 1);
+                        saveState();
+                        renderGoals();
+                        renderDashboard();
+                    });
+                });
+            }
+
+            // ============================================================
+            // RENDER: HISTORY
+            // ============================================================
+            function renderHistory() {
+                const container = document.getElementById('historyContainer');
+                const empty = document.getElementById('historyEmpty');
+                container.innerHTML = '';
+                if (state.history.length === 0) {
+                    empty.style.display = 'block';
+                    return;
+                }
+                empty.style.display = 'none';
+                const sorted = [...state.history].reverse();
+                sorted.forEach(entry => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <span class="h-date">📅 ${entry.date}</span>
+                        <span class="h-income">${formatCurrency(entry.income)}</span>
+                        <span class="h-detail">${entry.categories || ''}</span>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            // ============================================================
+            // CALCULATORS
+            // ============================================================
+            function updateCalculators() {
+                const monthlyExp = parseFloat(document.getElementById('emergencyMonthly').value) || 0;
+                if (monthlyExp > 0) {
+                    document.getElementById('emergencyResult').textContent =
+                        'Recommended: ' + formatCurrency(monthlyExp * 6) + ' (6 months)';
+                }
+
+                const debt = parseFloat(document.getElementById('debtAmount').value) || 0;
+                const rate = parseFloat(document.getElementById('debtRate').value) || 0;
+                const payment = parseFloat(document.getElementById('debtPayment').value) || 0;
+                if (debt > 0 && payment > 0) {
+                    const monthlyRate = rate / 100 / 12;
+                    let months = 0;
+                    let remaining = debt;
+                    while (remaining > 0 && months < 600) {
+                        const interest = remaining * monthlyRate;
+                        const principal = Math.min(payment - interest, remaining);
+                        if (principal <= 0) break;
+                        remaining -= principal;
+                        months++;
+                    }
+                    const years = Math.floor(months / 12);
+                    const extraMonths = months % 12;
+                    let display = '';
+                    if (years > 0) display += years + ' year' + (years > 1 ? 's' : '');
+                    if (extraMonths > 0) display += (display ? ' and ' : '') + extraMonths + ' month' + (extraMonths > 1 ?
+                        's' : '');
+                    if (!display) display = '0 months';
+                    document.getElementById('debtResult').textContent = 'Debt-free in ' + display;
+                } else {
+                    document.getElementById('debtResult').textContent = 'Enter valid values.';
+                }
+
+                const invMonthly = parseFloat(document.getElementById('invMonthly').value) || 0;
+                const invYears = parseFloat(document.getElementById('invYears').value) || 0;
+                const invReturn = parseFloat(document.getElementById('invReturn').value) || 0;
+                if (invMonthly > 0 && invYears > 0) {
+                    const r = invReturn / 100 / 12;
+                    const n = invYears * 12;
+                    const fv = invMonthly * ((Math.pow(1 + r, n) - 1) / r);
+                    document.getElementById('invResult').textContent = 'Future Value: ' + formatCurrency(fv);
+                } else {
+                    document.getElementById('invResult').textContent = 'Enter valid values.';
+                }
+            }
+
+            // ============================================================
+            // TAB SWITCHING
+            // ============================================================
+            function switchTab(tabId) {
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+                const target = document.getElementById('tab-' + tabId);
+                if (target) target.classList.add('active');
+                const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+                if (btn) btn.classList.add('active');
+
+                if (tabId === 'dashboard') {
+                    setTimeout(() => {
+                        window.pieChart = safeDestroyChart(window.pieChart);
+                        window.barChart = safeDestroyChart(window.barChart);
+                        renderCharts();
+                        renderDashboard();
+                    }, 50);
+                }
+                if (tabId === 'budget') {
+                    renderBudget();
+                }
+                if (tabId === 'goals') {
+                    renderGoals();
+                }
+                if (tabId === 'history') {
+                    renderHistory();
+                }
+                if (tabId === 'calculators') {
+                    updateCalculators();
+                }
+            }
+
+            // ============================================================
+            // EXPORT FUNCTIONS
+            // ============================================================
+            function exportCSV() {
+                const monthly = getMonthlyIncome();
+                let rows = [
+                    ['Category', 'Percentage', 'Amount']
+                ];
+                rows.push(['Tithe', '10%', formatCurrency(getTitheAmount(monthly))]);
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key === 'Tithe') continue;
+                    const amt = monthly * (Number(val) / 100);
+                    rows.push([key, val + '%', formatCurrency(amt)]);
+                }
+                rows.push(['Total', '', formatCurrency(getTotalExpenses(monthly))]);
+                rows.push(['Income', '', formatCurrency(monthly)]);
+                rows.push(['Remaining', '', formatCurrency(monthly - getTotalExpenses(monthly))]);
+
+                const csv = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'kingdom_finance_export.csv';
+                link.click();
+            }
+
+            function exportPrint() {
+                window.print();
+            }
+
+            function exportExcel() {
+                const link = document.createElement('a');
+                const monthly = getMonthlyIncome();
+                let rows = [
+                    ['Category', 'Percentage', 'Amount']
+                ];
+                rows.push(['Tithe', '10%', formatCurrency(getTitheAmount(monthly))]);
+                for (const [key, val] of Object.entries(state.categories)) {
+                    if (key === 'Tithe') continue;
+                    const amt = monthly * (Number(val) / 100);
+                    rows.push([key, val + '%', formatCurrency(amt)]);
+                }
+                rows.push(['Total', '', formatCurrency(getTotalExpenses(monthly))]);
+                rows.push(['Income', '', formatCurrency(monthly)]);
+                rows.push(['Remaining', '', formatCurrency(monthly - getTotalExpenses(monthly))]);
+                const csv = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob(['\uFEFF' + csv], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                link.href = URL.createObjectURL(blob);
+                link.download = 'kingdom_finance_export.xls';
+                link.click();
+            }
+
+            function exportPDF() {
+                alert('📄 To save as PDF, use your browser\'s "Print" dialog and select "Save as PDF".');
+                window.print();
+            }
+
+            // ============================================================
+            // INIT
+            // ============================================================
+            function init() {
+                const loaded = loadState();
+                if (!loaded) {
+                    state.categories = { ...DEFAULT_CATEGORIES };
+                    state.goals = [];
+                    state.history = [];
+                    state.incomeSources = {
+                        'Salary': 45000,
+                        'Business': 10000,
+                        'Rental Income': 5000,
+                        'Freelancing': 0,
+                        'Other': 0,
+                    };
+                    saveState();
+                }
+
+                if (state.darkMode) {
+                    applyDarkMode(true);
+                } else {
+                    applyDarkMode(false);
+                }
+
+                document.getElementById('budgetIncome').value = state.income;
+
+                renderBudget();
+                renderDashboard();
+                renderCharts();
+                renderGoals();
+                renderHistory();
+                updateCalculators();
+
+                // ---- EVENT BINDING ----
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        switchTab(this.dataset.tab);
+                    });
+                });
+
+                document.getElementById('darkToggle').addEventListener('click', function() {
+                    applyDarkMode(!state.darkMode);
+                });
+                document.getElementById('darkModeCheck').addEventListener('change', function() {
+                    applyDarkMode(this.checked);
+                });
+
+                document.getElementById('applyBudgetBtn').addEventListener('click', function() {
+                    const income = parseFloat(document.getElementById('budgetIncome').value) || 0;
+                    state.income = income;
+                    state.frequency = document.getElementById('incomeFreq').value;
+                    state.currency = document.getElementById('budgetCurrency').value;
+                    document.querySelectorAll('.cat-pct-input').forEach(inp => {
+                        const key = inp.dataset.key;
+                        const val = parseFloat(inp.value) || 0;
+                        state.categories[key] = Math.min(100, Math.max(0, val));
+                    });
+                    saveState();
+                    renderBudget();
+                    renderDashboard();
+                    renderCharts();
+                    renderGoals();
+                    renderHistory();
+                });
+
+                document.getElementById('resetCategoriesBtn').addEventListener('click', function() {
+                    if (confirm('Reset all category percentages to default?')) {
+                        state.categories = { ...DEFAULT_CATEGORIES };
+                        saveState();
+                        renderBudget();
+                        renderDashboard();
+                        renderCharts();
+                    }
+                });
+
+                document.getElementById('addGoalBtn').addEventListener('click', function() {
+                    const name = document.getElementById('goalNameInput').value.trim();
+                    const target = parseFloat(document.getElementById('goalTargetInput').value);
+                    const current = parseFloat(document.getElementById('goalCurrentInput').value) || 0;
+                    if (!name || !target || target <= 0) {
+                        alert('Please enter a goal name and a valid target amount.');
+                        return;
+                    }
+                    state.goals.push({ name, target, current });
+                    saveState();
+                    document.getElementById('goalNameInput').value = '';
+                    document.getElementById('goalTargetInput').value = '';
+                    document.getElementById('goalCurrentInput').value = '';
+                    renderGoals();
+                    renderDashboard();
+                });
+
+                document.getElementById('saveHistoryBtn').addEventListener('click', function() {
+                    const monthly = getMonthlyIncome();
+                    const now = new Date();
+                    const dateStr = now.getFullYear() + '-' +
+                        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(now.getDate()).padStart(2, '0');
+                    const exists = state.history.some(h => h.date === dateStr);
+                    if (exists) {
+                        if (!confirm('This month already exists. Overwrite?')) return;
+                        state.history = state.history.filter(h => h.date !== dateStr);
+                    }
+                    const cats = Object.entries(state.categories)
+                        .filter(([k, v]) => k !== 'Tithe')
+                        .map(([k, v]) => k + ': ' + v + '%')
+                        .join(', ');
+                    state.history.push({
+                        date: dateStr,
+                        income: monthly,
+                        categories: cats || 'All categories',
+                    });
+                    saveState();
+                    renderHistory();
+                    alert('✅ Budget saved for ' + dateStr);
+                });
+
+                document.getElementById('calcEmergencyBtn').addEventListener('click', updateCalculators);
+                document.getElementById('calcDebtBtn').addEventListener('click', updateCalculators);
+                document.getElementById('calcInvBtn').addEventListener('click', updateCalculators);
+                document.querySelectorAll('#tab-calculators input').forEach(inp => {
+                    inp.addEventListener('change', updateCalculators);
+                    inp.addEventListener('input', updateCalculators);
+                });
+
+                document.getElementById('settingsCurrency').addEventListener('change', function() {
+                    state.currency = this.value;
+                    document.getElementById('budgetCurrency').value = this.value;
+                    saveState();
+                    renderBudget();
+                    renderDashboard();
+                    renderCharts();
+                });
+                document.getElementById('settingsCurrency').value = state.currency;
+
+                document.getElementById('exportCSV').addEventListener('click', exportCSV);
+                document.getElementById('exportExcel').addEventListener('click', exportExcel);
+                document.getElementById('exportPDF').addEventListener('click', exportPDF);
+                document.getElementById('exportPrint').addEventListener('click', exportPrint);
+
+                document.getElementById('resetDataBtn').addEventListener('click', function() {
+                    if (confirm('⚠️ This will delete ALL your data. Are you sure?')) {
+                        if (confirm('Really? This cannot be undone.')) {
+                            localStorage.removeItem('kingdomFinanceState');
+                            location.reload();
+                        }
+                    }
+                });
+
+                let resizeTimer;
+                window.addEventListener('resize', function() {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(() => {
+                        if (document.getElementById('tab-dashboard').classList.contains('active')) {
+                            window.pieChart = safeDestroyChart(window.pieChart);
+                            window.barChart = safeDestroyChart(window.barChart);
+                            renderCharts();
+                        }
+                    }, 300);
+                });
+
+                setTimeout(updateCalculators, 100);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
     </script>
+
 </body>
 </html>
